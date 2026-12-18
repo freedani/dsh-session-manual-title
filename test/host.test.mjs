@@ -89,9 +89,9 @@ function makeTitles() {
   }
 }
 
-async function run(handler, body) {
+async function run(handler, body, peer) {
   const response = makeResponse()
-  await handler(makeRequest(body), response)
+  await handler(makeRequest(body), response, peer)
   return response
 }
 
@@ -228,4 +228,12 @@ test('keeps the first line and strips model wrappers', () => {
   assert.equal(titleFromText('标题：会话手动改名'), '会话手动改名')
   assert.equal(titleFromText('\n\n  Fix the login bug  \nsecond line'), 'Fix the login bug')
   assert.equal(titleFromText(''), '')
+})
+
+test('rename uses the WebServer peer without re-authentication', async () => {
+  const { ctx, routes } = makeHost({ admit: () => assert.fail('duplicate admission') })
+  apply(ctx, {})
+  const route = routes.get(ROUTE)
+  assert.equal((await run(route, {}, { principal: { kind: 'owner' } })).status, 400)
+  assert.equal((await run(route, {}, { principal: { kind: 'guest' } })).status, 403)
 })

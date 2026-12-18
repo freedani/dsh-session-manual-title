@@ -6,6 +6,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-18
+
+### Fixed
+
+- Support DSH 0.3 starting with 0.3.0-rc.3. The rename endpoint uses the peer
+  authenticated by WebServer and retains the owner check. Older hosts
+  still use `connection.admit` when no peer is supplied.
+
 ## [0.1.0] - 2026-11-06
 
 First release.

@@ -62,7 +62,7 @@ export function apply(ctx, config) {
     ctx.webServer.register({
       kind: 'exact',
       path: ENDPOINT,
-      handler: (request, response) => serve(ctx, options, request, response),
+      handler: (request, response, peer) => serve(ctx, options, request, response, peer),
     }),
   )
 }
@@ -83,10 +83,10 @@ function resolveOptions(config) {
   }
 }
 
-async function serve(ctx, options, request, response) {
+async function serve(ctx, options, request, response, peer) {
   try {
     // Renaming reads the owner's session and spends the owner's tokens.
-    const admission = ctx.connection.admit(request)
+    const admission = peer === undefined ? ctx.connection.admit(request) : { peer }
     if ('rejection' in admission) {
       respond(response, admission.rejection === 401 ? 401 : 403, { ok: false, error: 'forbidden' })
       return
